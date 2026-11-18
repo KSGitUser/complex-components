@@ -9,6 +9,10 @@ export type TComponentConfig<T extends object> = T & {
 
 const DEFAULT_TAG = 'div' as const
 
+/**
+ * Base class for DOM components with lifecycle hooks and event handlers.
+ * Configured events resolve to instance methods such as `onClick`.
+ */
 export abstract class AbstractComponent<T extends object> {
   container: HTMLElement | null = null
   config: TComponentConfig<T>
@@ -23,6 +27,7 @@ export abstract class AbstractComponent<T extends object> {
     }
   }
 
+  /** Creates the detached container and attaches its event listeners. */
   init() {
     if (this.container) return
 
@@ -82,6 +87,7 @@ export abstract class AbstractComponent<T extends object> {
    */
   afterRender() {}
 
+  /** Mounts the component, replacing its previous container if present. */
   render() {
     if (this.container) this.destroy()
     this.init()
