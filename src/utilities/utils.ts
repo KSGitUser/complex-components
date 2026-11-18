@@ -34,18 +34,7 @@ export abstract class AbstractComponent<T extends object> {
     const { root, className, listeners, tag } = this.config
     const events: typeof this.events = []
     for (const type of new Set(listeners)) {
-      if (!Object.hasOwn(EventsEnum, type)) {
-        throw new Error(`Unsupported event type: ${type}`)
-      }
-
-      const event = EventsEnum[type]
-      const handler: unknown = Reflect.get(this, event)
-      if (typeof handler !== 'function') {
-        throw new Error(`Handler ${event} for ${type} must be a function`)
-      }
-
-      const callback: EventListener = handler.bind(this)
-      events.push({ type, callback })
+      this.addEvent(events, type)
     }
 
     const container = root.ownerDocument.createElement(tag ?? DEFAULT_TAG)
@@ -58,6 +47,28 @@ export abstract class AbstractComponent<T extends object> {
 
     this.container = container
     this.events = events
+  }
+
+  /**
+   * Adds a listener entry with its handler bound to this component.
+   *
+   * @param events - The array of listener entries being prepared for registration.
+   * @param type - The event type used to resolve the component handler.
+   * @throws If the event type is unsupported or its handler is not a function.
+   */
+  private addEvent(events: typeof this.events, type: TBaseEventName) {
+    if (!Object.hasOwn(EventsEnum, type)) {
+      throw new Error(`Unsupported event type: ${type}`)
+    }
+
+    const event = EventsEnum[type]
+    const handler: unknown = Reflect.get(this, event)
+    if (typeof handler !== 'function') {
+      throw new Error(`Handler ${event} for ${type} must be a function`)
+    }
+
+    const callback: EventListener = handler.bind(this)
+    events.push({ type, callback })
   }
 
   /**
