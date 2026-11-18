@@ -1,2 +1,3 @@
 .idea/
 pnpm-lock.yaml
+**/*.module.d.css.ts

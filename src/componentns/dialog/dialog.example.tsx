@@ -1,4 +1,4 @@
-import {FC, useRef} from 'react';
+import {FC, useEffect, useRef} from 'react';
 import { type Dialog as VanillaDialogType} from '@/componentns/dialog/dialog.vanila';
 
 export const VanillaDialogExample:FC = () =>  {
@@ -19,8 +19,17 @@ export const VanillaDialogExample:FC = () =>  {
                 onConfirm: () => alert('Confirmed'),
                 onCancel: () => alert('Cancelled'),
             })
+            dialogRef.current.render()
         })
     }
+
+    useEffect(() => {
+            return () => {
+                dialogRef.current?.destroy()
+                dialogRef.current = null;
+            }
+    })
+
     
     const handleOpen = () => {
         dialogRef.current?.open();
