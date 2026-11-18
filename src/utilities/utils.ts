@@ -1,103 +1,103 @@
-import {
-  EventsEnum,
-  type TBaseEventName,
-  type TComponentEventName,
-} from './consts.js'
+import { EventsEnum, type TBaseEventName } from './consts.js'
 
 export type TComponentConfig<T extends object> = T & {
-    root: HTMLElement
-    className?: string[]
-    listeners?: Array<TBaseEventName>
-    tag?: keyof HTMLElementTagNameMap
+  root: HTMLElement
+  className?: string[]
+  listeners?: TBaseEventName[]
+  tag?: keyof HTMLElementTagNameMap
 }
 
-const DEFAULT_CONFIG  = {
-    className: [],
-    listeners: [],
-    tag: 'div',
-} satisfies Partial<TComponentConfig<any>>
+const DEFAULT_TAG = 'div' as const
 
-type AbstractClass<T extends object> = {
-    [K in keyof T as K extends TBaseEventName ?  TComponentEventName<K> : K]:
-    K extends TBaseEventName ? (event: keyof GlobalEventHandlersEventMap[K]) => void : T[K]
-}
+export abstract class AbstractComponent<T extends object> {
+  container: HTMLElement | null = null
+  config: TComponentConfig<T>
+  private events: Array<{ type: string; callback: EventListener }> = []
 
-const getEventName = <K extends TBaseEventName>(
-  type: K,
-): (typeof EventsEnum)[K] | null => {
-  return Object.hasOwn(EventsEnum, type) ? EventsEnum[type] : null
-}
+  protected constructor(config: TComponentConfig<T>) {
+    this.config = {
+      ...config,
+      className: config.className ?? [],
+      listeners: config.listeners ?? [],
+      tag: config.tag ?? DEFAULT_TAG,
+    }
+  }
 
-export abstract class AbstractComponent<T extends AbstractClass<T>> {
-    container: HTMLElement | null = null
-    config: TComponentConfig<T>
-    events: Array<{type: string; callback: EventListenerOrEventListenerObject}> = []
+  init() {
+    if (this.container) return
 
-    constructor(config: TComponentConfig<T>) {
-        this.config = { ...DEFAULT_CONFIG, ...config}
+    const { root, className, listeners, tag } = this.config
+    const events: typeof this.events = []
+    for (const type of new Set(listeners)) {
+      if (!Object.hasOwn(EventsEnum, type)) {
+        throw new Error(`Unsupported event type: ${type}`)
+      }
+
+      const event = EventsEnum[type]
+      const handler: unknown = Reflect.get(this, event)
+      if (typeof handler !== 'function') {
+        throw new Error(`Handler ${event} for ${type} must be a function`)
+      }
+
+      const callback: EventListener = handler.bind(this)
+      events.push({ type, callback })
     }
 
-    init() {
-        this.container = document.createElement(this.config.tag as keyof HTMLElementTagNameMap)
-        if (this.config.className) {
-            for (const className of this.config.className) {
-                this.container.classList.add(className)
-            }
-        }
-
-        this.events = (this.config.listeners || []).map((type) => {
-            const event = getEventName(type)
-            // @ts-expect-error - we need to handle both native and custom events - event handler is not defined
-            let callback: any = this[event]
-            if (!callback) {
-                throw Error(`handler ${event} for ${type} is not implemented`)
-            }
-            callback = callback.bind(this)
-            if (!this.container) {
-                throw Error(`container was not initialized`)
-            }
-            this.container.addEventListener(type, callback)
-            return { type, callback }
-        })
+    const container = root.ownerDocument.createElement(tag ?? DEFAULT_TAG)
+    for (const name of className ?? []) {
+      container.classList.add(name)
+    }
+    for (const { type, callback } of events) {
+      container.addEventListener(type, callback)
     }
 
-    /**
-     * Returns the component's HTML template string.
-     */
-    toHTML(): string {
-        return ``
+    this.container = container
+    this.events = events
+  }
+
+  /**
+   * Returns trusted HTML. Escape dynamic values for their HTML context.
+   */
+  toHTML(): string {
+    return ''
+  }
+
+  /**
+   * Removes the component from the DOM and cleans up event listeners.
+   */
+  destroy() {
+    const container = this.container
+    if (!container) return
+
+    for (const { type, callback } of this.events) {
+      container.removeEventListener(type, callback)
+    }
+    this.events = []
+    this.container = null
+    container.remove()
+  }
+
+  /**
+   * Lifecycle hook invoked after the component is attached to the DOM.
+   */
+  afterRender() {}
+
+  render() {
+    if (this.container) this.destroy()
+    this.init()
+
+    const container = this.container
+    if (!container) {
+      throw new Error('Container was not initialized')
     }
 
-    /**
-     * Removes the component from the DOM and cleans up event listeners.
-     */
-    destroy() {
-        this.events.forEach(({ type, callback }) => {
-            if (!this.container) {
-                throw Error(`container was not initialized`)
-            }
-            this.container.removeEventListener(type, callback)
-        })
-        this.events = []
-        if (!this.container) {
-            throw Error(`container was not initialized`)
-        }
-        this.container.remove()
+    try {
+      container.innerHTML = this.toHTML()
+      this.config.root.appendChild(container)
+      this.afterRender()
+    } catch (error) {
+      if (this.container === container) this.destroy()
+      throw error
     }
-
-    /**
-     * Lifecycle hook invoked after the component is attached to the DOM.
-     */
-    afterRender() {}
-
-    render() {
-        if (this.container) this.destroy()
-        this.init()
-        if (!this.container) {
-            throw Error(`container was not initialized`)
-        }
-        this.container.innerHTML = this.toHTML()
-        this.config.root.appendChild(this.container!)
-        this.afterRender()
-    }
+  }
 }
