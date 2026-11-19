@@ -1,8 +1,12 @@
-import {VanillaDialogExample} from '@/componentns/dialog/dialog.example';
+import { VanillaDialogExample } from '@/componentns/dialog/dialog.example'
+import { TooltipVanillaExample } from '@/componentns/tooltip/tooltip.example'
 
 export default function App() {
-    return <main>
-       <h1>List of UI components</h1>
-        <VanillaDialogExample />
+  return (
+    <main>
+      <h1>List of UI components</h1>
+      <VanillaDialogExample />
+      <TooltipVanillaExample />
     </main>
+  )
 }
