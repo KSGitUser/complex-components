@@ -42,11 +42,6 @@ export function Table<T extends { id: string; symbol: string }>({
   datasource,
   comparator,
 }: TTableProps<T>) {
-  // Step 1: Set up state
-  // - query (string, default '')
-  // - data (T[], default [])
-  // - currentPage (number, default 0)
-  // - sort ({ columnId, direction } | null, default null)
   const [query, setQuery] = useState('')
   const [data, setData] = useState<T[]>([])
   const [sort, setSort] = useState<TSort<T> | null>(null)
@@ -79,9 +74,6 @@ export function Table<T extends { id: string; symbol: string }>({
     }
   }, [datasource, currentPage, data.length])
 
-  // Step 3: Implement pagination handlers
-  // - next: if not on last page, increment currentPage; if data not yet fetched, call datasource.next and append
-  // - prev: decrement currentPage (min 0)
   const next = () => {
     setCurrentPage((currPage) => currPage + 1)
   }
@@ -89,7 +81,6 @@ export function Table<T extends { id: string; symbol: string }>({
     setCurrentPage((currPage) => currPage - 1)
   }
 
-  // Step 4: Implement search handler
   const searchHandler = (data: T[], query: string): T[] => {
     if (!query) {
       return data
@@ -101,22 +92,24 @@ export function Table<T extends { id: string; symbol: string }>({
     }
   }
 
-  // Step 5: Implement sort handler
-  // - onSort: read data-column-id from clicked th element
-  // - Cycle direction: none → asc → desc → none
-  // - Update sort state
+  //Event delegation
   const onSort: React.MouseEventHandler<HTMLElement> = ({ target }) => {
-    // todo
+    if (target instanceof HTMLElement && target.dataset.id) {
+      const id = target.dataset.id as keyof T
+      setSort({
+        id,
+        dir: sort ? nextDir[sort.dir] : nextDir.none,
+      })
+    }
   }
-
-  // Step 6: Compute displayed slice with useMemo
-  // - Filter data using search prop (or fallback to id.includes)
-  // - Sort filtered data using comparator prop if sort is active
-  // - Slice to current page window
 
   const compute = (): T[] => {
     const filteredData = searchHandler(data, query)
-    return filteredData
+    const sorted =
+      sort && sort.dir !== 'none' && comparator
+        ? filteredData.toSorted(comparator(sort.id, sort.dir))
+        : filteredData
+    return sorted.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
   }
 
   const chunk = compute()
@@ -131,18 +124,13 @@ export function Table<T extends { id: string; symbol: string }>({
     )
   })
 
-  // Step 7: Render
-  // - <table> with <thead> (column headers with sort indicators and data-column-id)
-  // - <tbody> with rows from slice, using column renderers
-  // - Controls: Prev/Next buttons (disabled at boundaries), page info, search input
-
   return (
     <div>
       <table>
         <thead>
-          <tr>
+          <tr onClick={onSort}>
             {columns.map((column) => (
-              <th>{column.name}</th>
+              <th data-id={column.id}>{column.name}</th>
             ))}
           </tr>
         </thead>
@@ -150,7 +138,7 @@ export function Table<T extends { id: string; symbol: string }>({
       </table>
       <div>{isLoading ? 'Loading new data' : ''}</div>
       <div>
-        <button disabled={currentPage === 0} onClick={next}>
+        <button disabled={currentPage === 0} onClick={prev}>
           Prev
         </button>
         <button disabled={currentPage === datasource.pages - 1} onClick={next}>
