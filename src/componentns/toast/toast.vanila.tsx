@@ -1,6 +1,4 @@
 import css from './toast.module.css'
-import flex from '@course/styles'
-import cx from '@course/cx'
 import { AbstractComponent, type TComponentConfig } from '@/utilities/utils'
 type TToastItem = {
   id: string
@@ -49,7 +47,7 @@ export class Toast extends AbstractComponent<object> {
            </li>`
   }
 
-  onAnimationEnd() {}
+  onAnimationend() {}
 
   afterRender() {
     this.listElement = document.getElementById(

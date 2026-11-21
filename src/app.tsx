@@ -11,6 +11,10 @@ const TooltipVanillaExample = lazy(
   () => import('@/componentns/tooltip/tooltip.example'),
 )
 
+const VanillaToastExample = lazy(
+  () => import('@/componentns/toast/teoast.example'),
+)
+
 const TableExample = lazy(() => import('@/componentns/table/table.example'))
 const GalleryExample = lazy(
   () => import('@/componentns/gallery/gallery.example'),
@@ -26,6 +30,11 @@ const COMPONENTS = [
     id: 'tooltip',
     header: 'Tooltip component on vanilla JS',
     component: <TooltipVanillaExample />,
+  },
+  {
+    id: 'toast',
+    header: 'Toast component on vanilla JS',
+    component: <VanillaToastExample />,
   },
   {
     id: 'table',
