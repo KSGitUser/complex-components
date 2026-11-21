@@ -14,6 +14,12 @@ const defaultComparator =
     return 0
   }
 
+const searchFunction = (query: string, list: Stock[]) =>
+  list.filter((s) =>
+    Object.values(s).some((v) =>
+      String(v).toLowerCase().includes(query.toLowerCase()),
+    ),
+  )
 export function TableExample() {
   return (
     <section>
@@ -22,6 +28,7 @@ export function TableExample() {
         columns={COLUMNS}
         datasource={datasource}
         comparator={defaultComparator}
+        search={searchFunction}
       />
     </section>
   )

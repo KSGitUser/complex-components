@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import styles from './table.module.css'
 import flex from '@/utilities/styles.module.css'
 import { cx } from '@/utilities/utility'
@@ -125,7 +125,7 @@ export function Table<T extends { id: string; symbol: string }>({
   })
 
   return (
-    <div>
+    <div className={styles.tableWrapper}>
       <table>
         <thead>
           <tr onClick={onSort}>
