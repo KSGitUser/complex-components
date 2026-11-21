@@ -1,6 +1,7 @@
 import './reset.css'
 
 import { lazy, Suspense } from 'react'
+import css from './app.module.css'
 
 const VanillaDialogExample = lazy(
   () => import('@/componentns/dialog/dialog.example'),
@@ -43,7 +44,7 @@ export default function App() {
     <main>
       <h1>List of UI components</h1>
       {COMPONENTS.map(({ id, header, component }) => (
-        <div key={id}>
+        <div key={id} className={css['component-wrapper']}>
           <Suspense fallback={<div>{`Loading ${id}...`}</div>}>
             <h2>{header}</h2>
             {component}
