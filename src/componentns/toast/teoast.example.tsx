@@ -1,5 +1,22 @@
-import { useCallback, useRef } from 'react'
+import { type CSSProperties, useCallback, useRef } from 'react'
 import type { Toast } from './toast.vanila'
+import { createPortal } from 'react-dom'
+
+const TOAST_CONTAINER_STYLES: CSSProperties = {
+  position: 'absolute',
+  right: 0,
+  margin: '16px',
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'end',
+  justifyContent: 'start',
+  overflow: 'hidden',
+  height: '100%',
+  top: 0,
+  pointerEvents: 'none',
+  zIndex: 9999,
+}
 
 export default function VanillaToastExample() {
   const toastRef = useRef<Toast | null>(null)
@@ -41,7 +58,10 @@ export default function VanillaToastExample() {
       <button type="button" onClick={handleShow}>
         Show Vanilla Toast
       </button>
-      <div ref={initToastRef} />
+      {createPortal(
+        <div ref={initToastRef} style={TOAST_CONTAINER_STYLES} />,
+        document.body,
+      )}
     </div>
   )
 }

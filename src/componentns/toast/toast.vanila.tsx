@@ -3,6 +3,7 @@ import { AbstractComponent, type TComponentConfig } from '@/utilities/utils'
 type TToastItem = {
   id: string
   text: string
+  timeout?: number
 }
 /**
  * Expected usage:
@@ -15,18 +16,10 @@ type TToastItem = {
 
 export class Toast extends AbstractComponent<object> {
   private static _id = 0
+  static timeout = 3_000
   id = Toast._id++
   listElement: HTMLUListElement | null = null
-  // Step 1: Constructor — pass listeners: ['animationend'], store a unique instance id
 
-  // Step 2: toast(item) — create a DOM element from getToastTemplate(item),
-  //   append it to this.listElement,
-  //   setTimeout(3000) to swap fadeIn→fadeOut class and set data-removed='true'
-  // Step 3: onAnimationend(event) — if target.dataset.removed === 'true', remove the element from DOM
-  // Step 4: toHTML() — return a <ul> with unique id, aria-live="polite", toast-list class
-  // Step 5: getToastTemplate(item) — return <li> with role="status", data-removed="false",
-  //   data-id, fadeIn class, containing <div class="toast"><p>{text}</p></div>
-  // Step 6: afterRender() — store reference to the <ul> element via document.getElementById
   constructor(config: TComponentConfig<object>) {
     super({
       ...config,
@@ -47,7 +40,11 @@ export class Toast extends AbstractComponent<object> {
            </li>`
   }
 
-  onAnimationend() {}
+  onAnimationend({ target }: { target: unknown }) {
+    if (target instanceof HTMLElement && target.dataset.removed === 'true') {
+      target.remove()
+    }
+  }
 
   afterRender() {
     this.listElement = document.getElementById(
@@ -55,13 +52,18 @@ export class Toast extends AbstractComponent<object> {
     ) as HTMLUListElement
   }
 
-  toast({ id, text }: TToastItem) {
+  toast({ id, text, timeout }: TToastItem) {
     const wrapper = document.createElement('div')
     wrapper.innerHTML = this.getToastItem({ id, text })
     const element = wrapper.firstElementChild
-    if (element) {
+    if (element && element instanceof HTMLElement) {
       this.listElement?.appendChild(element)
       element.classList.add(`${css.fadeIn}`)
+      setTimeout(() => {
+        element.classList.remove(`${css.fadeIn}`)
+        element.classList.add(`${css.fadeOut}`)
+        element.dataset.removed = 'true'
+      }, timeout ?? Toast.timeout)
     }
   }
 }
