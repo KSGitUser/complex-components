@@ -1,12 +1,12 @@
 /* Student solution styles */
 
-.tableWrapper {
-    height: 140px;
+.table__wrapper {
+    height: 186px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
 }
 
-.loadingState {
+.loading__state {
 
 }

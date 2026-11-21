@@ -1,19 +1,55 @@
-import { VanillaDialogExample } from '@/componentns/dialog/dialog.example'
-import { TooltipVanillaExample } from '@/componentns/tooltip/tooltip.example'
-import { TableExample } from '@/componentns/table/table.example'
+import './reset.css'
+
+import { lazy, Suspense } from 'react'
+
+const VanillaDialogExample = lazy(
+  () => import('@/componentns/dialog/dialog.example'),
+)
+
+const TooltipVanillaExample = lazy(
+  () => import('@/componentns/tooltip/tooltip.example'),
+)
+
+const TableExample = lazy(() => import('@/componentns/table/table.example'))
+const GalleryExample = lazy(
+  () => import('@/componentns/gallery/gallery.example'),
+)
+
+const COMPONENTS = [
+  {
+    id: 'dialog',
+    header: 'Dialog component on vanilla JS',
+    component: <VanillaDialogExample />,
+  },
+  {
+    id: 'tooltip',
+    header: 'Tooltip component on vanilla JS',
+    component: <TooltipVanillaExample />,
+  },
+  {
+    id: 'table',
+    header: 'Table component on React',
+    component: <TableExample />,
+  },
+  {
+    id: 'gallery',
+    header: 'Table component on React',
+    component: <GalleryExample />,
+  },
+]
 
 export default function App() {
   return (
     <main>
       <h1>List of UI components</h1>
-      <h2>Dialog component on vanilla JS</h2>
-      <VanillaDialogExample />
-      <hr />
-      <h2>Tooltip component on vanilla JS</h2>
-      <TooltipVanillaExample />
-      <hr />
-      <h2>Table component on React</h2>
-      <TableExample />
+      {COMPONENTS.map(({ id, header, component }) => (
+        <div key={id}>
+          <Suspense fallback={<div>{`Loading ${id}...`}</div>}>
+            <h2>{header}</h2>
+            {component}
+          </Suspense>
+        </div>
+      ))}
     </main>
   )
 }

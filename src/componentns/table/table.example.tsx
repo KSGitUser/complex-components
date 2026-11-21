@@ -20,7 +20,7 @@ const searchFunction = (query: string, list: Stock[]) =>
       String(v).toLowerCase().includes(query.toLowerCase()),
     ),
   )
-export function TableExample() {
+export default function TableExample() {
   return (
     <section>
       <h3>Stocks</h3>

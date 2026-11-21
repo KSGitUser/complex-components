@@ -125,7 +125,7 @@ export function Table<T extends { id: string; symbol: string }>({
   })
 
   return (
-    <div className={styles.tableWrapper}>
+    <div className={styles.table__wrapper}>
       <table>
         <thead>
           <tr onClick={onSort}>
@@ -148,6 +148,7 @@ export function Table<T extends { id: string; symbol: string }>({
           onChange={(event) => setQuery(event.target.value)}
           value={query}
           type="text"
+          name="table-search"
         />
       </div>
     </div>

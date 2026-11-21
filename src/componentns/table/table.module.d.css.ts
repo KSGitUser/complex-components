@@ -1,6 +1,6 @@
 declare const styles: {
-  readonly "loadingState": string;
-  readonly "tableWrapper": string;
+  readonly "loading__state": string;
+  readonly "table__wrapper": string;
 };
 export = styles;
 

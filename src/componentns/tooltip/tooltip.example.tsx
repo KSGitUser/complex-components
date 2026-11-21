@@ -3,7 +3,7 @@ import { cx } from '@/utilities/utility'
 import { useEffect, useRef } from 'react'
 import { Tooltip as VanillaTooltip } from './tooltip.vanila'
 
-export function TooltipVanillaExample() {
+export default function TooltipVanillaExample() {
   const fixedRef = useRef<HTMLDivElement>(null)
   const autoBoxRef = useRef<HTMLDivElement>(null)
 
