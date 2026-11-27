@@ -2,6 +2,7 @@ import './reset.css'
 
 import { lazy, Suspense, useState } from 'react'
 import css from './app.module.css'
+import { SquareGameExample } from '@/componentns/square-game/square-game.example'
 
 const VanillaDialogExample = lazy(
   () => import('@/componentns/dialog/dialog.example'),
@@ -56,6 +57,12 @@ const COMPONENTS = [
     name: 'Calculator',
     header: 'Calculator on React',
     component: <CalculatorExample />,
+  },
+  {
+    id: 'SquareGame',
+    name: 'Square Game',
+    header: 'Square game on React',
+    component: <SquareGameExample />,
   },
 ]
 
