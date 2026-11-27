@@ -1,6 +1,6 @@
 import './reset.css'
 
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import css from './app.module.css'
 
 const VanillaDialogExample = lazy(
@@ -23,48 +23,83 @@ const CalculatorExample = lazy(
 const COMPONENTS = [
   {
     id: 'dialog',
+    name: 'Dialog',
     header: 'Dialog component on vanilla JS',
     component: <VanillaDialogExample />,
   },
   {
     id: 'tooltip',
+    name: 'Tooltip',
     header: 'Tooltip component on vanilla JS',
     component: <TooltipVanillaExample />,
   },
   {
     id: 'toast',
+    name: 'Toast',
     header: 'Toast component on vanilla JS',
     component: <VanillaToastExample />,
   },
   {
     id: 'table',
+    name: 'Table',
     header: 'Table component on React',
     component: <TableExample />,
   },
   {
     id: 'gallery',
-    header: 'Table component on React',
+    name: 'Gallery',
+    header: 'Gallery component on React',
     component: <GalleryExample />,
   },
   {
     id: 'calculator',
+    name: 'Calculator',
     header: 'Calculator on React',
     component: <CalculatorExample />,
   },
 ]
 
 export default function App() {
+  const [selected, setSelected] = useState(() => {
+    const id = new URLSearchParams(window.location.search).get('example')
+    return COMPONENTS.find((item) => item.id === id) ?? COMPONENTS[0]
+  })
+
+  function selectComponent(item: (typeof COMPONENTS)[number]) {
+    const url = new URL(window.location.href)
+    url.searchParams.set('example', item.id)
+    window.history.replaceState(window.history.state, '', url)
+    setSelected(item)
+  }
+
   return (
-    <main>
-      <h1>List of UI components</h1>
-      {COMPONENTS.map(({ id, header, component }) => (
-        <div key={id} className={css['component-wrapper']}>
-          <Suspense fallback={<div>{`Loading ${id}...`}</div>}>
-            <h2>{header}</h2>
-            {component}
-          </Suspense>
-        </div>
-      ))}
+    <main className={css.layout}>
+      <h1 className={css.title}>UI components</h1>
+      <nav className={css.sidebar} aria-label="Components">
+        <ul className={css.menu}>
+          {COMPONENTS.map((item) => (
+            <li key={item.id}>
+              <button
+                className={css.menuButton}
+                type="button"
+                aria-current={selected.id === item.id}
+                onClick={() => selectComponent(item)}
+              >
+                {item.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <section className={css.preview} aria-labelledby="preview-title">
+        <h2 id="preview-title">{selected.header}</h2>
+        <Suspense
+          key={selected.id}
+          fallback={<p role="status">Loading {selected.name}…</p>}
+        >
+          {selected.component}
+        </Suspense>
+      </section>
     </main>
   )
 }

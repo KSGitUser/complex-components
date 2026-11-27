@@ -5,20 +5,18 @@ import flex from '@course/styles'
 import cx from '@course/cx'
 import { BUTTONS, INVALID_VALUE } from './calculator.utils'
 
-const calcButtons = BUTTONS.values().map((button) => {
-  return (
-    <button key={button.label} daya-operator={button.label}>
-      {button.label}
-    </button>
-  )
-})
-
 export const Calculator = () => {
   const [state, setState] = useState(0)
   return (
     <section className={css.calculator}>
       <output>{state}</output>
-      {calcButtons}
+      {BUTTONS.values().map((button) => {
+        return (
+          <button key={button.label} daya-operator={button.label}>
+            {button.label}
+          </button>
+        )
+      })}
     </section>
   )
 }

@@ -1,5 +1,10 @@
 declare const styles: {
-  readonly "component-wrapper": string;
+  readonly "layout": string;
+  readonly "menu": string;
+  readonly "menuButton": string;
+  readonly "preview": string;
+  readonly "sidebar": string;
+  readonly "title": string;
 };
 export = styles;
 
