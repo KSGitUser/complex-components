@@ -14,10 +14,6 @@ export const SquareGameExample = () => {
   return (
     <div className={cx(flex.flexColumnGap32)}>
       <div>
-        <h3>Near Win (1 move)</h3>
-        <SquareGame initState={NEAR_WIN_STATE} />
-      </div>
-      <div>
         <h3>Fully Random</h3>
         <SquareGame />
       </div>
