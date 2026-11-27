@@ -11,10 +11,13 @@ export const Calculator = () => {
   const handleButtonClick: React.MouseEventHandler<HTMLButtonElement> = ({
     target,
   }) => {
-    if (target instanceof HTMLButtonElement && target.dataset.operator) {
+    if (target instanceof HTMLElement && target.dataset.operator) {
       const { operator } = target.dataset
       const button = BUTTONS.get(operator)
       if (button) {
+        if (state === INVALID_VALUE) {
+          setState(() => '0')
+        }
         setState((prevState) => button.action(prevState, operator))
       }
     }
@@ -24,7 +27,11 @@ export const Calculator = () => {
       <output>{state}</output>
       {[...BUTTONS.values()].map((button) => {
         return (
-          <button key={button.label} data-operator={button.label}>
+          <button
+            key={button.label}
+            data-operator={button.label}
+            className={css.button}
+          >
             {button.label}
           </button>
         )
