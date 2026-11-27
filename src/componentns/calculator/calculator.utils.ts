@@ -52,16 +52,40 @@ export const applyOperation: TButtonAction = (
 }
 
 const isArithmeticExpression = (state: string): boolean => {
-  const NUMBER = String.raw`(?:0|[1-9]\d*)(?:\.\d*)?|\.\d+`
-  const OPERAND = String.raw`[+-]?(?:${NUMBER})`
-  const OPERATOR = String.raw`(?:[*/%]|\+(?!\+)|-(?!-))`
+  const tokenPattern = /(?:0|[1-9]\d*)(?:\.\d*)?|\.\d+|[()+*/%-]|\s+/gy
+  let depth = 0
+  let expectsOperand = true
+  let hasUnarySign = false
 
-  const ARITHMETIC_EXPRESSION = new RegExp(
-    String.raw`^${OPERAND}(?:\s*${OPERATOR}\s*${OPERAND})*$`,
-  )
-  const expression = state.trim()
+  if (state.includes('++') || state.includes('--')) return false
 
-  return ARITHMETIC_EXPRESSION.test(expression)
+  while (tokenPattern.lastIndex < state.length) {
+    const token = tokenPattern.exec(state)?.[0]
+    if (!token) return false
+    if (!token.trim()) continue
+
+    if (expectsOperand) {
+      if ((token === '+' || token === '-') && !hasUnarySign) {
+        hasUnarySign = true
+      } else if (token === '(') {
+        depth++
+        hasUnarySign = false
+      } else if (/^[\d.]/.test(token)) {
+        expectsOperand = false
+      } else {
+        return false
+      }
+    } else if (token === ')' && depth > 0) {
+      depth--
+    } else if (/^[+*/%-]$/.test(token)) {
+      expectsOperand = true
+      hasUnarySign = false
+    } else {
+      return false
+    }
+  }
+
+  return !expectsOperand && depth === 0
 }
 
 /**
@@ -77,7 +101,7 @@ export const calculate: TButtonAction = (state: string, _: string) => {
   if (!isArithmeticExpression(state)) {
     return INVALID_VALUE
   }
-  const rawResult = new Function(`return ${state}`)()
+  const rawResult = new Function(`return ${state.trim()}`)()
 
   if (Number.isNaN(+rawResult) || !Number.isFinite(+rawResult)) {
     return INVALID_VALUE
