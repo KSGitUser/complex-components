@@ -6,18 +6,18 @@ import css from './app.module.css'
 const VanillaDialogExample = lazy(
   () => import('@/componentns/dialog/dialog.example'),
 )
-
 const TooltipVanillaExample = lazy(
   () => import('@/componentns/tooltip/tooltip.example'),
 )
-
 const VanillaToastExample = lazy(
   () => import('@/componentns/toast/teoast.example'),
 )
-
 const TableExample = lazy(() => import('@/componentns/table/table.example'))
 const GalleryExample = lazy(
   () => import('@/componentns/gallery/gallery.example'),
+)
+const CalculatorExample = lazy(
+  () => import('@/componentns/calculator/calculator.example'),
 )
 
 const COMPONENTS = [
@@ -45,6 +45,11 @@ const COMPONENTS = [
     id: 'gallery',
     header: 'Table component on React',
     component: <GalleryExample />,
+  },
+  {
+    id: 'calculator',
+    header: 'Calculator on React',
+    component: <CalculatorExample />,
   },
 ]
 
