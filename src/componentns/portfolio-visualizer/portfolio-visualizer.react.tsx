@@ -1,6 +1,4 @@
-import css from './portfolio-visualizer.module.css'
 import { cx } from '@/utilities/utility'
-// import cx from '@course/cx'
 import styles from '@/utilities/styles.module.css'
 import { KeyboardEventHandler, useEffect, useRef, useState } from 'react'
 
@@ -19,20 +17,6 @@ type TPortfolioStateNode = Omit<TPortfolioNode, 'children'> & {
   parentID: string | null
   children: string[]
 }
-
-/**
- * Expected data:
- * {
- *   id: 'root', name: 'Portfolio', value: 1000,
- *   children: [
- *     { id: 'stocks', name: 'Stocks', value: 600, children: [
- *       { id: 'aapl', name: 'AAPL', value: 300 },
- *       { id: 'goog', name: 'GOOG', value: 300 },
- *     ]},
- *     { id: 'bonds', name: 'Bonds', value: 400 },
- *   ]
- * }
- */
 
 function process(data: TPortfolioNode) {
   const store = new Map<string, TPortfolioStateNode>()
