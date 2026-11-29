@@ -2,7 +2,7 @@ import css from './portfolio-visualizer.module.css'
 import { cx } from '@/utilities/utility'
 // import cx from '@course/cx'
 import styles from '@/utilities/styles.module.css'
-import { KeyboardEventHandler, useState } from 'react'
+import { KeyboardEventHandler, useEffect, useRef, useState } from 'react'
 
 export type TPortfolioNode = {
   id: string
@@ -57,29 +57,41 @@ function PortfolioNode({
   id,
   total,
   store,
-}: {
-  id: string
+  name,
+  value,
+  children,
+}: TPortfolioStateNode & {
   total: number
   store: Map<string, TPortfolioStateNode>
 }) {
-  if (id == null) {
-    return null
-  }
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  const { name, value, children } = store.get(id) ?? {}
-
-  if (!name || !value) {
-    return null
-  }
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.value = value?.toString()
+    }
+  }, [value])
 
   const percentage = ((value / total) * 100).toFixed(2)
+
+  const childrenSum = children.reduce(
+    (sum, child) => sum + (store.get(child)?.value ?? 0),
+    0,
+  )
+
+  const unallocated = children.length > 0 ? value - childrenSum : 0
 
   return (
     <details open={true}>
       <summary className={cx(styles.paddingVer8, styles.flexRowBetween)}>
         <strong>{name}</strong>
         <div>
-          <input type="text" data-node-id={id} defaultValue={value} />
+          <input
+            ref={inputRef}
+            type="text"
+            data-node-id={id}
+            defaultValue={value}
+          />
           <output>{`${percentage}%`}</output>
         </div>
       </summary>
@@ -96,6 +108,7 @@ function PortfolioNode({
           </li>
         ))}
       </ul>
+      {unallocated > 0 ? <div>Unallocated cash: {unallocated}</div> : null}
     </details>
   )
 }
@@ -106,15 +119,11 @@ export function PortfolioVisualizer({ data }: TPortfolioVisualizerProps) {
   )
 
   const onNodeUpdate: KeyboardEventHandler = ({ target, key }) => {
-    if (key !== 'Enter') {
-      return
-    }
-
-    if (!(target instanceof HTMLInputElement)) {
-      return
-    }
-
-    if (!target.dataset.nodeId) {
+    if (
+      !(target instanceof HTMLInputElement) ||
+      key !== 'Enter' ||
+      !target.dataset.nodeId
+    ) {
       return
     }
 
@@ -135,25 +144,31 @@ export function PortfolioVisualizer({ data }: TPortfolioVisualizerProps) {
       0,
     )
 
-    if (node.value < childrenSum) {
+    if (newValue < childrenSum) {
       target.value = `${node.value}`
       return
     }
 
-    const unallocatedCash = childrenSum - node.value
+    const parentId = node.parentID
 
-    if (unallocatedCash < newValue) {
-      target.value = `${node.value}`
-      return
+    if (parentId) {
+      const parent = state.get(parentId)
+
+      const siblingSum =
+        (parent?.children ?? []).reduce((acc, val) => {
+          return acc + (state.get(val)?.value ?? 0)
+        }, 0) - node.value
+
+      const maxAllowedCash = parent!.value - siblingSum
+
+      if (newValue > maxAllowedCash) {
+        target.value = `${node.value}`
+        return
+      }
     }
 
-    const newNode = {
-      ...node,
-      value: newValue,
-    }
-
-    const clone = new Map()
-    clone.set(node.id, newNode)
+    const clone = new Map(state)
+    clone.set(node.id, { ...node, value: newValue })
 
     setState(clone)
   }
