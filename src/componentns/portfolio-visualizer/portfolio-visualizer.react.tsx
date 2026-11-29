@@ -119,58 +119,45 @@ export function PortfolioVisualizer({ data }: TPortfolioVisualizerProps) {
   )
 
   const onNodeUpdate: KeyboardEventHandler = ({ target, key }) => {
-    if (
-      !(target instanceof HTMLInputElement) ||
-      key !== 'Enter' ||
-      !target.dataset.nodeId
-    ) {
+    if (!(target instanceof HTMLInputElement) || key !== 'Enter') return
+
+    // Identify which node was edited via data attribute
+    const nodeId = target.dataset.nodeId ?? ''
+    if (!state.has(nodeId)) {
       return
     }
-
-    const node = state.get(target.dataset.nodeId)
-    if (node == null) {
-      return
-    }
-
-    const newValue = +target.value
-
-    if (Number.isNaN(newValue)) {
-      target.value = `${node.value}`
-      return
-    }
-
+    const node = state.get(nodeId)!
     const childrenSum = node.children.reduce(
-      (sum, id) => sum + (state.get(id)?.value ?? 0),
+      (acc, cid) => acc + state.get(cid)!.value,
       0,
     )
+    const value = +target.value
 
-    if (newValue < childrenSum) {
-      target.value = `${node.value}`
+    // Budget constraint: parent cannot be reduced below its children's sum
+    if (Number.isNaN(value) || childrenSum > value) {
+      target.value = `${node.value}` // revert input on rejection
       return
     }
 
-    const parentId = node.parentID
-
-    if (parentId) {
-      const parent = state.get(parentId)
-
-      const siblingSum =
-        (parent?.children ?? []).reduce((acc, val) => {
-          return acc + (state.get(val)?.value ?? 0)
-        }, 0) - node.value
-
-      const maxAllowedCash = parent!.value - siblingSum
-
-      if (newValue > maxAllowedCash) {
-        target.value = `${node.value}`
+    // Budget constraint: child cannot exceed parent's unallocated budget
+    if (node.parentID) {
+      const parent = state.get(node.parentID)!
+      // Sum of all siblings (excluding this node)
+      const siblingsSum = parent.children.reduce(
+        (acc, cid) => acc + (cid === nodeId ? 0 : state.get(cid)!.value),
+        0,
+      )
+      const maxAllowed = parent.value - siblingsSum
+      if (value > maxAllowed) {
+        target.value = `${node.value}` // revert input on rejection
         return
       }
     }
 
-    const clone = new Map(state)
-    clone.set(node.id, { ...node, value: newValue })
-
-    setState(clone)
+    // Immutable update: shallow-copy the Map, replace only the changed node
+    const newStore = new Map(state)
+    newStore.set(nodeId, { ...node, value })
+    setState(newStore)
   }
 
   const root = state.values().find((n) => n.parentID === null)
