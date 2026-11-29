@@ -20,6 +20,10 @@ const GalleryExample = lazy(
 const CalculatorExample = lazy(
   () => import('@/componentns/calculator/calculator.example'),
 )
+const PortfolioVisualizerExample = lazy(
+  () =>
+    import('@/componentns/portfolio-visualizer/portfolio-visualizer.example'),
+)
 
 const COMPONENTS = [
   {
@@ -63,6 +67,12 @@ const COMPONENTS = [
     name: 'Square Game',
     header: 'Square game on React',
     component: <SquareGameExample />,
+  },
+  {
+    id: 'PortfolioVisualizer',
+    name: 'Financial portfolio visualizer',
+    header: 'Financial portfolio visualizer',
+    component: <PortfolioVisualizerExample />,
   },
 ]
 
