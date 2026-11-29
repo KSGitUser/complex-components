@@ -24,6 +24,7 @@ const PortfolioVisualizerExample = lazy(
   () =>
     import('@/componentns/portfolio-visualizer/portfolio-visualizer.example'),
 )
+const Markdown = lazy(() => import('@/componentns/markdown/markdown.example'))
 
 const COMPONENTS = [
   {
@@ -73,6 +74,12 @@ const COMPONENTS = [
     name: 'Financial portfolio visualizer',
     header: 'Financial portfolio visualizer',
     component: <PortfolioVisualizerExample />,
+  },
+  {
+    id: 'Markdown',
+    name: 'Markdown component on React',
+    header: 'Markdown component on React',
+    component: <Markdown />,
   },
 ]
 
