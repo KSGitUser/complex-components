@@ -1,8 +1,6 @@
 // bun test src/problems/55-markdown/markdown-parser.test.ts
-import React, { useMemo } from 'react'
-import css from './markdown.module.css'
-import flex from '@course/styles'
-import cx from '@course/cx'
+import React from 'react'
+
 import {
   parseRichText,
   RICH_TEXT_RULES,
