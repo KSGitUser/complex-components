@@ -66,8 +66,6 @@ function validate(
   return isValidVertMove || isValidHorizonMove
 }
 
-const buttons = Array.from({ length: GAME_SIZE ** 2 }, (_, index) => {})
-
 export const SquareGame = ({ initState }: TSquareGameProps = {}) => {
   const [state, setState] = useState<TGameMatrix>(
     initState ?? createGameState(),

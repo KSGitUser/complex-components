@@ -1,5 +1,3 @@
-// Run tests: bun test src/problems/41-calculator/test/calculator.utils.test.ts
-
 /** Action function signature: takes the current expression string and a label, returns the new expression string. */
 export type TButtonAction = (state: string, operator: string) => string
 
@@ -97,7 +95,7 @@ const isArithmeticExpression = (state: string): boolean => {
  * @example calculate('2+3*4', '=') // '14'
  * @example calculate('1/0', '=')   // 'Invalid value'
  */
-export const calculate: TButtonAction = (state: string, _: string) => {
+export const calculate: TButtonAction = (state) => {
   if (!isArithmeticExpression(state)) {
     return INVALID_VALUE
   }
@@ -107,11 +105,11 @@ export const calculate: TButtonAction = (state: string, _: string) => {
     return INVALID_VALUE
   }
 
-  return String(rawResult)
+  return toFixedWithoutZeros(rawResult, 5)
 }
 
 /** Resets the calculator state back to '0'. */
-export const clear: TButtonAction = (_: string, __: string) => {
+export const clear: TButtonAction = () => {
   return '0'
 }
 

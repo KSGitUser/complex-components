@@ -6,8 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "node server.js",
     "build": "pnpm run type-check && vite build",
     "preview": "vite preview",
+    "test": "node --test",
     "css:types": "tcm src --pattern \"**/*.module.css\" --allowArbitraryExtensions",
     "css:types:watch": "pnpm run css:types --watch",
     "css:types:check": "pnpm run css:types --listDifferent",

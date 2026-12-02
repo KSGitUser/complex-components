@@ -110,12 +110,6 @@ export class Tooltip extends AbstractComponent<TTooltipProps> {
     this.hideTooltip()
   }
 
-  onKeydown(e: KeyboardEvent) {
-    // if (e.key === 'Escape') {
-    //   this.tooltipElement!.style.display = 'none'
-    // }
-  }
-
   showTooltip() {
     const tooltip = this.tooltip
     if (tooltip) {

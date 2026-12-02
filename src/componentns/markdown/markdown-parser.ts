@@ -8,7 +8,7 @@
  */
 
 type TRichTextPatternReplacer =
-  string | ((content: string, ...groupMatch: any[]) => string)
+  string | ((content: string, ...groupMatch: string[]) => string)
 type TRichTextPatternTuple = [RegExp, TRichTextPatternReplacer]
 
 /*
@@ -200,7 +200,7 @@ export function parseRichText(text: string, rules: Array<TRichTextRule> = []) {
   return rules.reduce((acc, next) => next.apply(acc), text)
 }
 
-export const RICH_TEXT_RULES: Array<any> = [
+export const RICH_TEXT_RULES: TRichTextRule[] = [
   new TRichTextRule('link', [new TRichTextPattern(...LINK)]),
   new TRichTextRule('headers', [
     new TRichTextPattern(...HEADING_H6),

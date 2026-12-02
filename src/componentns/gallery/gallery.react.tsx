@@ -1,7 +1,7 @@
 import css from './gallery.module.css'
 import flex from '@/utilities/styles.module.css'
 import { cx } from '@/utilities/utility'
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 
 type TGalleryProps = {
   images: string[]

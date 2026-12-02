@@ -1,7 +1,5 @@
-import React, { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import styles from './table.module.css'
-import flex from '@/utilities/styles.module.css'
-import { cx } from '@/utilities/utility'
 
 type TSortDir = 'asc' | 'desc' | 'none'
 
@@ -43,36 +41,37 @@ export function Table<T extends { id: string; symbol: string }>({
   comparator,
 }: TTableProps<T>) {
   const [query, setQuery] = useState('')
-  const [data, setData] = useState<T[]>([])
+  const [loaded, setLoaded] = useState<{
+    source: TTableDataSource<T>
+    pages: (T[] | null)[]
+  }>()
   const [sort, setSort] = useState<TSort<T> | null>(null)
   const [currentPage, setCurrentPage] = useState(0)
-  const [isLoading, setIsLoading] = useState(false)
+  const pages = loaded?.source === datasource ? loaded.pages : undefined
+  const page = pages?.[currentPage]
+  const isLoading = page === undefined
+  const data = pages?.flatMap((items) => items ?? []) ?? []
 
   useEffect(() => {
-    if (data.length >= (currentPage + 1) * PAGE_SIZE) {
-      return
-    }
+    if (!isLoading) return
+
     let cancelled = false
-    setIsLoading(true)
-    datasource
-      .next(currentPage, PAGE_SIZE)
-      .then(
-        (data) => {
-          if (!cancelled) {
-            setData((prevData) => [...prevData, ...data])
-          }
-        },
-        (err) => {
-          throw err
-        },
-      )
-      .finally(() => {
-        setIsLoading(false)
+    const storePage = (items: T[] | null) => {
+      if (cancelled) return
+      setLoaded((previous) => {
+        const pages =
+          previous?.source === datasource ? previous.pages.slice() : []
+        pages[currentPage] = items
+        return { source: datasource, pages }
       })
+    }
+    void datasource
+      .next(currentPage, PAGE_SIZE)
+      .then(storePage, () => storePage(null))
     return () => {
       cancelled = true
     }
-  }, [datasource, currentPage, data.length])
+  }, [datasource, currentPage, isLoading])
 
   const next = () => {
     setCurrentPage((currPage) => currPage + 1)
@@ -136,12 +135,21 @@ export function Table<T extends { id: string; symbol: string }>({
         </thead>
         <tbody>{content}</tbody>
       </table>
-      <div>{isLoading ? 'Loading new data' : ''}</div>
+      <div role="status">
+        {isLoading
+          ? 'Loading new data'
+          : page === null
+            ? 'Could not load data'
+            : ''}
+      </div>
       <div>
         <button disabled={currentPage === 0} onClick={prev}>
           Prev
         </button>
-        <button disabled={currentPage === datasource.pages - 1} onClick={next}>
+        <button
+          disabled={isLoading || currentPage >= datasource.pages - 1}
+          onClick={next}
+        >
           Next
         </button>
         <input
